@@ -8,20 +8,6 @@ P&L so we can see whether the gap is a real, repeatable edge.
 
 No real money is traded. All positions are simulated.
 
-## Explain it to a non-quant (30 seconds)
-
-An option is like an insurance policy on a stock. Its price depends mostly on one thing
-nobody knows for sure: how much the stock will bounce around before the policy expires.
-The bounce the market is *charging for* is called **implied volatility**. The bounce the
-stock has *actually shown* lately is called **realized volatility**.
-
-Most of the time insurance is priced a little high, because sellers want to be paid for
-taking risk. Sometimes it gets priced much too high (people panic) or too low (a calm
-market is about to wake up). This system checks a dozen big stocks every day, measures
-both numbers, and flags the options where the gap is unusually wide. Then it pretends to
-sell the overpriced insurance (or buy the underpriced kind) and removes the bet on which
-direction the stock goes, so the only thing left is the bet on *how much* it moves. It
-keeps score every day to find out whether that bet actually pays.
 
 ## How it works
 
