@@ -6,3 +6,5 @@ config_secrets.py
 *.env
 data/
 output/
+.pytest_cache/
+demo_output/ledger.db
