@@ -36,7 +36,9 @@ class YahooFeed:
         self._cache: dict = {}
 
     def today(self) -> dt.date:
-        return dt.date.today()
+        # Trading date in New York, not the server's clock (GitHub runners use UTC).
+        from zoneinfo import ZoneInfo
+        return dt.datetime.now(ZoneInfo("America/New_York")).date()
 
     def history(self, ticker: str, days: int) -> pd.DataFrame:
         df = self.yf.Ticker(ticker).history(period=f"{int(days * 1.6)}d", auto_adjust=True)

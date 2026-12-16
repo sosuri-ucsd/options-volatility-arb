@@ -88,6 +88,7 @@ def run_cycle(feed, ledger: Ledger, report_dir: str, ledger_dir: str | None, lab
             spot = float(h["Close"].iloc[-1])
             raw = feed.chain(t, C.MIN_DTE, C.MAX_DTE)
             ch = filter_chain(raw, spot, C.MONEYNESS_BAND, C.MIN_OPEN_INTEREST, C.MAX_REL_SPREAD)
+            print(f"{t}: spot {spot:.2f}, RV {rv_c:.1%}, {len(raw)} contracts pulled, {len(ch)} usable")
             if ch.empty:
                 continue
             ch = add_iv_and_greeks(ch, spot, C.RISK_FREE_RATE)
