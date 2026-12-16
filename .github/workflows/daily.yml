@@ -28,4 +28,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ledger reports
           git diff --cached --quiet || git commit -m "Daily vol screen $(date -u +%F)"
-          git push
+          git pull --rebase -q && git push
