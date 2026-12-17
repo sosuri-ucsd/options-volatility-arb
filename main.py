@@ -99,6 +99,13 @@ def run_cycle(feed, ledger: Ledger, report_dir: str, ledger_dir: str | None, lab
             atm_iv = float(near.nsmallest(4, "dist")["iv"].mean())
             ledger.log_vol(today, t, spot, rv_c, rv_p, atm_iv)
             vol_rows.append({"ticker": t, "spot": spot, "atm_iv": atm_iv, "rv_close": rv_c, "rv_parkinson": rv_p})
+            # Data check: a huge one day jump in closes that the intraday range doesn't
+            # show (close RV far above Parkinson RV) is usually a split Yahoo hasn't
+            # adjusted yet, or a bad print. Don't open new trades on numbers like that.
+            jump = float(np.log(h["Close"]).diff().tail(C.RV_WINDOW).abs().max())
+            if jump > C.MAX_DAILY_MOVE:
+                print(f"[data check] {t}: {jump:.0%} one day move in the RV window, no new trades")
+                continue
             chains[t] = (ch, rv_c)
         except Exception as e:  # one bad ticker should not kill the whole run
             print(f"[warn] {t}: {e}")

@@ -6,6 +6,8 @@ UNIVERSE = ["SPY", "QQQ", "IWM", "AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL"
 # --- Realized volatility --------------------------------------------------
 RV_WINDOW = 20            # trading days used for rolling realized vol (about one month)
 HISTORY_DAYS = 120        # how much price history to pull each run
+MAX_DAILY_MOVE = 0.25     # a one day close move above 25% in the RV window is treated as bad data
+                          # (an unadjusted split or a bad print), and the ticker gets no new trades
 
 # --- Which contracts we look at --------------------------------------------
 MIN_DTE, MAX_DTE = 14, 60       # days to expiry: skip very short and very long dated options
