@@ -23,3 +23,28 @@ def test_pipeline_runs_and_hedges(tmp_path):
     assert (marks["delta"].abs() < 1e-6).all(), "every mark should be delta neutral after re-hedging"
     assert os.path.exists(tmp_path / "rep" / "latest.md")
     assert os.path.exists(tmp_path / "csv" / "positions.csv")
+
+
+def test_yahoo_history_drops_empty_rows():
+    """A trailing row with no prices must not turn spot or realized vol into NaN."""
+    import numpy as np
+    import pandas as pd
+    from data_feed import YahooFeed
+
+    idx = pd.date_range("2026-11-01", periods=40, freq="B", tz="America/New_York")
+    px = pd.DataFrame({"Open": 100.0, "High": 101.0, "Low": 99.0,
+                       "Close": np.linspace(100, 110, 40)}, index=idx)
+    px.iloc[-1] = np.nan
+
+    class FakeTicker:
+        def __init__(self, t): pass
+        def history(self, **kw): return px.copy()
+
+    class FakeYF:
+        Ticker = FakeTicker
+
+    feed = YahooFeed.__new__(YahooFeed)
+    feed.yf, feed._cache = FakeYF(), {}
+    h = feed.history("SPY", 30)
+    assert len(h) == 30 and not h["Close"].isna().any()
+    assert abs(feed.spot("SPY") - px["Close"].iloc[-2]) < 1e-9

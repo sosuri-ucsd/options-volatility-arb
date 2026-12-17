@@ -43,7 +43,12 @@ class YahooFeed:
     def history(self, ticker: str, days: int) -> pd.DataFrame:
         df = self.yf.Ticker(ticker).history(period=f"{int(days * 1.6)}d", auto_adjust=True)
         df.index = pd.to_datetime(df.index).tz_localize(None).normalize()
-        return df[["Open", "High", "Low", "Close"]].tail(days)
+        # Yahoo sometimes adds a row with no prices (a day that hasn't traded yet, or a
+        # half-filled bar). One empty last row turns the spot price and realized vol into
+        # NaN, so drop such rows before using the data.
+        df = df[["Open", "High", "Low", "Close"]].dropna(subset=["Close"])
+        df = df[~df.index.duplicated(keep="last")]
+        return df.tail(days)
 
     def spot(self, ticker: str) -> float:
         return float(self.history(ticker, 5)["Close"].iloc[-1])
